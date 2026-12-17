@@ -1,0 +1,1406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside the Scent</title>
+<link rel="icon" href="data:,">
+<style>
+:root{font-family:Helvetica Neue,Arial,sans-serif;color:#181916;background:#f6f5f1;color-scheme:light;font-size:14px}
+*{box-sizing:border-box}body{margin:0}main{max-width:1680px;margin:auto;padding:24px clamp(22px,5vw,76px) 48px}
+.masthead{height:42px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d8d6cf;font-size:11px}
+.mark{display:flex;align-items:center;gap:12px;font-weight:700}.mark i{width:13px;height:13px;background:#181916;border-radius:50%;display:inline-block}
+nav{display:flex;gap:28px}nav a{color:inherit;text-decoration:none}nav a:hover{text-decoration:underline}
+header{margin:28px 0 22px}header h1{font-size:clamp(54px,10.6vw,172px);font-weight:700;letter-spacing:-.092em;line-height:.83;margin:0 0 26px;white-space:nowrap}
+header .intro{display:flex;gap:28px;align-items:start;justify-content:space-between;border-top:1px solid #d8d6cf;padding-top:15px}
+.intro p{font-size:13px;line-height:1.5;max-width:380px;margin:0}.intro span{font-size:11px;color:#666961;text-transform:uppercase;letter-spacing:.08em}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 234px;gap:28px;align-items:start}
+.viewport{min-height:clamp(400px,65vh,770px);position:relative;overflow:hidden;background:#bfc7cc}
+#scene{position:absolute;inset:0;touch-action:none;cursor:grab}#scene canvas{display:block;width:100%;height:100%}
+.scale{position:absolute;bottom:15px;left:15px;font-size:11px;padding:8px 13px;background:rgba(246,245,241,.90);color:#272926;pointer-events:none}
+aside{padding:0}.section-label{font-size:10px;text-transform:uppercase;letter-spacing:.11em;color:#696a64;margin:0 0 12px}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+button{font:inherit;padding:9px 7px;border:1px solid #c0c1b9;background:transparent;color:#181916;cursor:pointer;font-size:11px;transition:background .16s}
+button:hover:not(:disabled){background:#e2e1db}button:disabled{opacity:.4;cursor:default}
+#vr{grid-column:1/-1;display:flex;justify-content:space-between;padding:15px 13px;background:#191a18;color:#f6f5f1;font-weight:600;border-color:#191a18;font-size:13px}
+#vr::after{content:"↗";font-size:15px}#vr:hover:not(:disabled){background:#383b34}
+#message{font-size:11px;line-height:1.5;color:#6c6e68;margin:12px 0 24px;min-height:32px}
+#controls{border-top:1px solid #d8d6cf;padding-top:14px}h2{font-size:13px;margin:0 0 12px;font-weight:600}
+dl{margin:0;font-size:11px}dl div{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #e0ded9}
+dt{color:#5f625b}dd{margin:0;text-align:right}.hint{color:#62645e;font-size:11px;line-height:1.6;margin:14px 0}
+details{border-top:1px solid #d8d6cf;margin-top:20px;padding-top:9px;font-size:11px;color:#545650}summary{cursor:pointer}
+#preview{position:absolute;width:min(33%,240px);right:14px;bottom:14px;overflow:hidden;pointer-events:none}
+#preview video,#preview canvas{display:block;width:100%;transform:scaleX(-1)}#preview canvas{position:absolute;inset:0;height:100%}
+footer{border-top:1px solid #d8d6cf;margin-top:25px;padding:12px 0;display:flex;justify-content:space-between;font-size:10px;color:#666961}
+@media(max-width:760px){main{padding:18px}header h1{font-size:clamp(43px,11.4vw,90px);white-space:normal}header .intro{flex-direction:column;gap:8px}.layout{grid-template-columns:1fr;gap:20px}.viewport{min-height:58vh}.masthead nav{gap:15px}}
+#data-map{border-top:1px solid #d8d6cf;padding-top:14px;margin-top:20px}.data-track{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;height:60px;margin:10px 0}.data-track div{position:relative;display:flex;align-items:flex-end;justify-content:center;flex-direction:column;gap:5px}.data-track i{width:var(--span);height:var(--rise);background:#b6c4ba;align-self:center;border-radius:9px 9px 0 0;opacity:.78}.data-track div.active i{background:#526d66;opacity:1}.data-track span{font-size:8px;color:#777;align-self:center}.data-caption{font-size:11px;font-weight:600;margin:8px 0}
+.island-map{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:12px 0;padding:8px;background:#e9e8e2;border:1px solid #dedbd3}.island-map div[data-window]{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px;font-size:10px;color:#636761;border:1px solid transparent}.island-map i{width:52px;height:35px;border-radius:43% 57% 49% 51%;display:block}.island-map .active{border-color:#5a6a64!important;background:#f9f8f4;color:#1c2621!important}.map-center{grid-column:1/-1;text-align:center;color:#868a82;font-size:9px;letter-spacing:.03em}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","@mediapipe/tasks-vision":"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304/vision_bundle.mjs"}}
+</script>
+</head>
+<body>
+<main>
+<div class="masthead"><div class="mark"><i></i> ID 452 / SCENT SIGNAL</div><nav><a href="#experience">Experience</a><a href="#controls">Controls</a></nav></div>
+<header><h1>inside the scent.</h1><div class="intro"><p>A continuous sensory installation inspired by Çıralı. Four EEG-derived islands form an open sensory field. Move freely, touch and leave traces of light.</p><span>Interactive VR experience</span></div></header>
+<div class="layout" id="experience">
+<section class="viewport" aria-label="Immersive scent atmosphere"><div id="scene"></div><span class="scale" id="route-label">Sea Breeze</span><div id="preview" hidden><video muted playsinline></video><canvas aria-label="Hand landmarks"></canvas></div></section>
+<aside><p class="section-label">Experience</p><div class="buttons">
+<button id="vr" disabled>Enter VR</button><button id="start" disabled>Start Camera</button><button id="stop" disabled>Stop Camera</button><button id="reset" disabled>Reset Position</button><button id="sound-toggle" aria-pressed="true">Sound On</button></div>
+<p id="message" role="status">Loading the scene…</p><section id="controls"><h2>Hand gestures</h2>
+<dl class="guide"><div><dt>Thumb + index</dt><dd>Walk</dd></div><div><dt>Thumb + little</dt><dd>Right</dd></div><div><dt>Thumb + ring</dt><dd>Left</dd></div><div><dt>Reach / lift</dt><dd>Touch / light</dd></div></dl>
+<p class="hint">Desktop: W to walk, A/D to turn, ↑/↓ to look. E touches the wall; R lifts light. Use the middle-finger pinch to look vertically with camera tracking.</p></section>
+<section id="data-map" aria-label="Four EEG islands"><h2>Four independent fields</h2><div class="island-map" id="data-track"><div data-window="2"><i style="background:#cfbe98"></i><span>Attention</span></div><div data-window="3"><i style="background:#d4b3a0"></i><span>Arousal</span></div><div class="map-center">Open field</div><div data-window="0"><i style="background:#a8bdad"></i><span>Calm</span></div><div data-window="1"><i style="background:#cec0d4"></i><span>Meditation</span></div></div><div class="data-caption" id="data-window">Open field · choose any island</div><dl><div><dt>Recorded mean</dt><dd id="data-value">—</dd></div><div><dt>Relief</dt><dd id="data-height">—</dd></div><div><dt>Diffusion rate</dt><dd id="data-speed">—</dd></div></dl><p class="hint">Calm is a quiet low surface; Meditation a raised soft mound; Attention a concentrated field of 50 lights; Arousal a quicker, warm-moving surface. Walk freely between the islands. The means are artistic inputs, not live measurements.</p></section>
+<details><summary>Tracking status</summary><dl id="debug"></dl></details></aside></div><footer><span>ÇIRALI / SCENT EXPERIMENT</span><span>2026 · ID 452</span></footer>
+</main>
+<script type="module">
+try {
+const T = await import('three');
+const { Quaternion, Vector3 } = T;
+// Both adapters supply 3D points in the same anatomical order.
+const PRIORITY = ['right', 'left', 'walk'];
+const PRESS = 0.25;
+const RELEASE = 0.36;
+const TIE_MARGIN = 0.04;
+
+function pinchRatios({ wrist, indexBase, middleBase, pinkyBase, thumb, index, middle, ring, pinky }) {
+  const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+  const palm = (distance(wrist, middleBase) + distance(indexBase, pinkyBase)) / 2;
+  if (!(palm > 0) || !Number.isFinite(palm)) return null;
+  const ratios = { walk: distance(thumb, index) / palm, look: distance(thumb, middle) / palm, right: distance(thumb, pinky) / palm, left: distance(thumb, ring) / palm };
+  return Object.values(ratios).every(Number.isFinite) ? ratios : null;
+}
+
+class GestureEngine {
+  held = new Map();
+  reset() { this.held.clear(); }
+
+  update(hands, desktopLook = false) {
+    const priority = desktopLook ? [...PRIORITY, 'look'] : PRIORITY;
+    const next = new Map();
+    for (const { id, points } of hands) {
+      const ratios = pinchRatios(points);
+      if (!ratios) continue;
+      const previous = this.held.get(id);
+      const closest = Math.min(...priority.filter(action => ratios[action] <= PRESS).map(action => ratios[action]));
+      const action = previous && priority.includes(previous) && ratios[previous] < RELEASE
+        ? previous
+        : priority.find(candidate => ratios[candidate] <= PRESS && ratios[candidate] <= closest + TIE_MARGIN);
+      next.set(id, action);
+    }
+    this.held = next;
+    for (const action of priority) {
+      const active = [...next].filter(([, gesture]) => gesture === action).map(([id]) => id);
+      if (active.length) return { action, active, tracked: [...next.keys()] };
+    }
+    return { action: null, active: [], tracked: [...next.keys()] };
+  }
+}
+
+const joints = {
+  wrist: 'wrist',
+  indexBase: 'index-finger-phalanx-proximal',
+  middleBase: 'middle-finger-phalanx-proximal',
+  pinkyBase: 'pinky-finger-phalanx-proximal',
+  thumb: 'thumb-tip', index: 'index-finger-tip', middle: 'middle-finger-tip', ring: 'ring-finger-tip', pinky: 'pinky-finger-tip',
+};
+// MCP joints correspond to MediaPipe landmarks 5, 9 and 17.
+
+function readXRHands(frame, space) {
+  if (!frame.getJointPose) return [];
+  const hands = [];
+  for (const input of frame.session.inputSources) {
+    if (!input.hand) continue;
+    const points = {};
+    for (const [key, name] of Object.entries(joints)) {
+      const joint = input.hand.get(name);
+      const pose = joint && frame.getJointPose(joint, space);
+      if (!pose) break;
+      points[key] = pose.transform.position;
+    }
+    if (Object.keys(points).length === Object.keys(joints).length) {
+      hands.push({ id: input.handedness === 'none' ? input : input.handedness, points });
+    }
+  }
+  return hands;
+}
+
+const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304/wasm';
+const LANDMARK_MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+const indices = { wrist: 0, indexBase: 5, middleBase: 9, pinkyBase: 17, thumb: 4, index: 8, middle: 12, ring: 16, pinky: 20 };
+
+class DesktopHands {
+  stream = null;
+  landmarker = null;
+  starting = false;
+  generation = 0;
+  lastFrame = -1;
+  lastSample = -Infinity;
+  hands = [];
+
+  constructor(preview, onChange) {
+    this.preview = preview;
+    this.video = preview.querySelector('video');
+    this.canvas = preview.querySelector('canvas');
+    this.ctx = this.canvas.getContext('2d');
+    this.onChange = onChange;
+  }
+
+  async start() {
+    if (this.starting || this.stream) return;
+    const generation = ++this.generation;
+    this.starting = true;
+    this.onChange('Waiting for camera permission…');
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('Webcam access requires HTTPS and a supported browser.');
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 480 }, height: { ideal: 360 }, facingMode: 'user' }, audio: false });
+      if (generation !== this.generation) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
+      this.stream = stream;
+      for (const track of stream.getVideoTracks()) track.addEventListener('ended', () => {
+        if (this.stream === stream) this.stop('Camera disconnected.');
+      });
+      this.onChange('Loading hand tracking…');
+      const { FilesetResolver, HandLandmarker } = await import('@mediapipe/tasks-vision');
+      const files = await FilesetResolver.forVisionTasks(WASM);
+      if (generation !== this.generation) return;
+      const landmarker = await HandLandmarker.createFromOptions(files, {
+        baseOptions: { modelAssetPath: LANDMARK_MODEL }, runningMode: 'VIDEO', numHands: 2,
+      });
+      if (generation !== this.generation) { landmarker.close(); return; }
+      this.landmarker = landmarker;
+      this.video.srcObject = stream;
+      await this.video.play();
+      if (generation !== this.generation) return;
+      this.preview.hidden = false;
+      this.onChange('Camera active. Hold your hands where the camera can see them.');
+    } catch (error) {
+      if (generation === this.generation) this.stop(
+        error.name === 'NotAllowedError' ? 'Camera permission was denied. Allow access in your browser settings.' : 'Could not start the camera or hand tracking: ' + error.message,
+      );
+    } finally {
+      if (generation === this.generation) {
+        this.starting = false;
+        this.onChange();
+      }
+    }
+  }
+
+  stop(message) {
+    ++this.generation;
+    this.starting = false;
+    this.stream?.getTracks().forEach(track => track.stop());
+    this.stream = null;
+    this.video.srcObject = null;
+    this.landmarker?.close();
+    this.landmarker = null;
+    this.preview.hidden = true;
+    this.hands = [];
+    this.lastFrame = -1;
+    this.lastSample = -Infinity;
+    this.onChange(message);
+  }
+
+  sample(now) {
+    const video = this.video;
+    if (!this.landmarker || video.readyState < 2 || document.hidden
+      || !this.stream?.getVideoTracks().some(track => track.readyState === 'live' && !track.muted)) {
+      this.hands = [];
+      this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      return [];
+    }
+    if (video.currentTime === this.lastFrame || now - this.lastSample < 50) {
+      if (now - this.lastSample <= 150) return this.hands;
+      this.hands = [];
+      this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      return [];
+    }
+    this.lastFrame = video.currentTime;
+    this.lastSample = now;
+    try {
+      const result = this.landmarker.detectForVideo(video, now);
+      const labels = result.handedness.map(categories => categories[0]?.categoryName?.toLowerCase());
+      this.hands = result.worldLandmarks.map((landmarks, i) => ({
+        id: labels[i] && labels.indexOf(labels[i]) === labels.lastIndexOf(labels[i]) ? labels[i] : 'hand-' + i,
+        points: Object.fromEntries(Object.entries(indices).map(([key, index]) => [key, landmarks[index]])),
+        screenY: result.landmarks[i][indices.middle].y,
+      }));
+      const width = video.videoWidth;
+      const height = video.videoHeight;
+      if (this.canvas.width !== width || this.canvas.height !== height) {
+        this.canvas.width = width;
+        this.canvas.height = height;
+      }
+      this.ctx.clearRect(0, 0, width, height);
+      this.ctx.fillStyle = '#ceff9c';
+      for (const hand of result.landmarks) {
+        for (const point of hand) {
+          this.ctx.beginPath();
+          this.ctx.arc(point.x * width, point.y * height, 3, 0, 2 * Math.PI);
+          this.ctx.fill();
+        }
+      }
+      return this.hands;
+    } catch (error) {
+      this.stop('Hand tracking stopped: ' + error.message);
+      return [];
+    }
+  }
+}
+
+
+const EYE_HEIGHT = 1.60;
+const WALK_SPEED = 1.05;
+const TURN_SPEED = Math.PI / 5;
+const up = new Vector3(0, 1, 0);
+
+class Locomotion {
+  forward = new Vector3();
+  offset = new Vector3();
+  pivot = new Vector3();
+  orientation = new Quaternion();
+  turnTime = 0;
+  lastAction = null;
+
+  bounds={minX:-6.54,maxX:6.54,minZ:-13.54,maxZ:11.54};
+  constructor(rig) { this.rig = rig; }
+  setBounds(minX,maxX,minZ,maxZ){
+    if(minX>=maxX||minZ>=maxZ)throw new Error('Model footprint is too small for human-scale navigation.');
+    this.bounds={minX,maxX,minZ,maxZ};
+  }
+
+  reset() {
+    this.rig.position.set(T.MathUtils.clamp(0,this.bounds.minX,this.bounds.maxX),0,T.MathUtils.clamp(0,this.bounds.minZ,this.bounds.maxZ));
+    this.rig.rotation.set(0, 0, 0);
+    this.lastAction = null;
+    this.turnTime = 0;
+  }
+
+  step(action, dt, headPosition, headRotation) {
+    if (action !== this.lastAction) this.turnTime = 0;
+    this.lastAction = action;
+    if (action === 'walk') {
+      this.forward.set(0, 0, -1).applyQuaternion(headRotation).applyQuaternion(this.rig.quaternion);
+      this.forward.y = 0;
+      if (this.forward.lengthSq() < 1e-5) return 0;
+      this.rig.position.addScaledVector(this.forward.normalize(), WALK_SPEED * dt);
+      this.rig.position.x = T.MathUtils.clamp(this.rig.position.x,this.bounds.minX,this.bounds.maxX);
+      this.rig.position.z = T.MathUtils.clamp(this.rig.position.z,this.bounds.minZ,this.bounds.maxZ);
+      return WALK_SPEED;
+    }
+    if (action !== 'left' && action !== 'right') return 0;
+    // Integrate the linear speed ramp over this frame.
+    const ramp = 0.22;
+    const integral = time => time < ramp ? time * time / (2 * ramp) : time - ramp / 2;
+    const angle = (action === 'left' ? 1 : -1) * TURN_SPEED
+      * (integral(this.turnTime + dt) - integral(this.turnTime));
+    this.turnTime += dt;
+    // Pivot about the current viewer position, even after physical room-scale steps.
+    this.offset.copy(headPosition).applyQuaternion(this.rig.quaternion);
+    this.pivot.copy(this.rig.position).add(this.offset);
+    this.orientation.setFromAxisAngle(up, angle);
+    this.rig.quaternion.premultiply(this.orientation);
+    this.offset.copy(headPosition).applyQuaternion(this.rig.quaternion);
+    this.rig.position.copy(this.pivot).sub(this.offset);
+    return dt ? angle / dt : 0;
+  }
+}
+
+class XRManager {
+  session = null;
+  space = null;
+  busy = false;
+  supported = false;
+
+  constructor(renderer, onChange, onStart, onEnd) {
+    this.renderer = renderer;
+    this.onChange = onChange;
+    this.onStart = onStart;
+    this.onEnd = onEnd;
+    renderer.xr.enabled = true;
+  }
+
+  async detect() {
+    try {
+      this.supported = await navigator.xr?.isSessionSupported('immersive-vr') ?? false;
+    } catch {
+      this.supported = false;
+    }
+    this.onChange();
+  }
+
+  async toggle() {
+    if (this.busy || !this.supported) return;
+    if (this.session) {
+      try { await this.session.end(); }
+      catch (error) { this.onChange('Could not exit VR: ' + error.message); }
+      return;
+    }
+    this.busy = true;
+    this.onChange('Starting VR…');
+    try {
+      const session = await navigator.xr.requestSession('immersive-vr', {
+        optionalFeatures: ['hand-tracking', 'local-floor'],
+      });
+      this.session = session;
+      session.addEventListener('end', () => {
+        this.session = null;
+        this.space = null;
+        this.onEnd();
+        this.onChange('Desktop mode is ready. Start the camera for hand tracking.');
+      }, { once: true });
+      this.onStart();
+      let type = 'local-floor';
+      let space;
+      try { space = await session.requestReferenceSpace(type); }
+      catch {
+        type = 'local';
+        space = await session.requestReferenceSpace(type);
+      }
+      if (this.session !== session) return;
+      this.space = space;
+      this.floor = type === 'local-floor';
+      this.renderer.xr.setReferenceSpaceType(type);
+      await this.renderer.xr.setSession(session);
+      if (this.session !== session) return;
+      this.space = this.renderer.xr.getReferenceSpace() ?? space;
+      this.onChange('VR active.');
+    } catch (error) {
+      if (this.session) await this.session.end().catch(() => {});
+      this.onChange('Could not start VR: ' + error.message);
+    } finally {
+      this.busy = false;
+      this.onChange();
+    }
+  }
+}
+
+
+function buildTrackedHands(parent,room){
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=128;
+  const ctx=canvas.getContext('2d');
+  const glow=ctx.createRadialGradient(64,64,0,64,64,64);
+  glow.addColorStop(0,'rgba(251,250,232,1)');
+  glow.addColorStop(.24,'rgba(242,248,231,.78)');
+  glow.addColorStop(.52,'rgba(202,230,222,.27)');
+  glow.addColorStop(1,'rgba(202,230,222,0)');
+  ctx.fillStyle=glow;ctx.fillRect(0,0,128,128);
+  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
+  const names=['wrist','thumb-tip','index-finger-tip','middle-finger-tip','ring-finger-tip','pinky-finger-tip','middle-finger-phalanx-proximal'];
+  const tips=names.slice(1,6);
+  const up=new Vector3(0,1,0),worldTip=new Vector3(),hit=new Vector3(),target=new Vector3();
+  let lastRaise=-10000;
+  const hands=['left','right'].map((side,i)=>{
+    const group=new T.Group(), sign=i===0?-1:1, points=new Map(names.map(k=>[k,new Vector3()]));
+    const mote=new T.Sprite(new T.SpriteMaterial({map:texture,color:0xffffff,transparent:true,depthWrite:false,opacity:.92}));
+    mote.scale.set(.24,.24,1);group.add(mote);
+    const tail=Array.from({length:5},(_,j)=>{
+      const m=new T.Sprite(new T.SpriteMaterial({map:texture,color:0xffffff,transparent:true,depthWrite:false,opacity:.37/(1+j*.45)}));
+      const size=.16-j*.019;m.scale.set(size,size,1);group.add(m);return m;
+    });
+    group.visible=false;parent.add(group);
+    return {side,sign,group,points,mote,tail,raised:false,lastTouch:-10000,valid:false};
+  });
+  function surfacePoint(world, target) {
+    let nearest = .17;
+    let found = false;
+    for (const [axis,value] of [['x',-7],['x',7],['z',-14],['z',12]]) {
+      const distance = Math.abs(world[axis]-value);
+      if (distance >= nearest || world.y < .16 || world.y > 4.52 ||
+        world.x < -7.2 || world.x > 7.2 || world.z < -14.2 || world.z > 12.2) continue;
+      nearest = distance;
+      target.copy(world);
+      target[axis] = value;
+      found = true;
+    }
+    return found;
+  }
+
+  return (now,frame,space,viewer,yaw,active,desktopMode)=>{
+    for(const hand of hands){
+      const source=active&&frame?.getJointPose&&space
+        ?Array.from(frame.session.inputSources).find(input=>input.handedness===hand.side&&input.hand):null;
+      hand.group.visible=false;
+      if(!source&&!desktopMode){hand.raised=false;hand.valid=false;continue;}
+      let complete=true;
+      if(source){
+        for(const [name,point] of hand.points){
+          const joint=source.hand.get(name);
+          const pose=joint&&frame.getJointPose(joint,space);
+          if(!pose){complete=false;break;}
+          point.copy(pose.transform.position);
+        }
+        if(!complete){hand.valid=false;continue;}
+        target.copy(hand.points.get('wrist')).lerp(hand.points.get('middle-finger-phalanx-proximal'),.68);
+      }else{
+        target.set(hand.sign*.32,-.63,-.51).applyAxisAngle(up,yaw).add(viewer);
+        target.y+=.025*Math.sin(now*.0028+hand.sign);
+      }
+      hand.group.visible=true;
+      hand.mote.position.copy(target);
+      if(!hand.valid)hand.tail.forEach(m=>m.position.copy(target));
+      let preceding=target;
+      hand.tail.forEach((m,i)=>{m.position.lerp(preceding,.44-i*.045);preceding=m.position;});
+      hand.valid=true;
+      if(!source)continue;
+      parent.updateMatrixWorld();
+      if(now-hand.lastTouch>125){
+        for(const tip of tips){
+          worldTip.copy(hand.points.get(tip));parent.localToWorld(worldTip);
+          if(!surfacePoint(worldTip,hit))continue;
+          room.touch(now,hit,hand.sign);
+          hand.lastTouch=now;break;
+        }
+      }
+      const wrist=hand.points.get('wrist'),raised=wrist.y>viewer.y-.075;
+      if(raised&&!hand.raised&&now-lastRaise>1900){
+        worldTip.copy(wrist);parent.localToWorld(worldTip);
+        room.raise(now,worldTip);lastRaise=now;
+      }
+      hand.raised=wrist.y>viewer.y-.225&&(raised||hand.raised);
+    }
+  };
+}
+
+function createScentAudio(){
+  let ctx=null,master,bed,filter,voices=[],enabled=true,active=false,lastStrike=-1;
+  const roots=[110,146.83,130.81,98];
+  function init(){
+    if(!enabled)return;
+    if(!ctx){
+      const AudioContext=window.AudioContext||window.webkitAudioContext;
+      if(!AudioContext)return;
+      try{
+        ctx=new AudioContext();
+        master=ctx.createGain();master.gain.value=.55;master.connect(ctx.destination);
+        bed=ctx.createGain();bed.gain.value=.075;
+        filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=480;
+        bed.connect(filter);filter.connect(master);
+        for(const [i,ratio] of [1,1.5,2.01].entries()){
+          const oscillator=ctx.createOscillator(), volume=ctx.createGain();
+          oscillator.type=i===0?'sine':'triangle';oscillator.frequency.value=roots[3]*ratio;
+          volume.gain.value=i===0?.28:.085;
+          oscillator.connect(volume);volume.connect(bed);oscillator.start();voices.push({oscillator,ratio});
+        }
+      }catch(error){ctx=null;return;}
+    }
+    if(ctx.state==='suspended')void ctx.resume().catch(()=>{});
+    active=true;
+  }
+  function note(index){
+    if(!ctx)return;
+    const t=ctx.currentTime;
+    voices.forEach(({oscillator,ratio})=>oscillator.frequency.setTargetAtTime(roots[index]*ratio,t,.52));
+    filter.frequency.setTargetAtTime([390,650,850,480][index],t,.45);
+  }
+  function strike(kind,index,pan=0){
+    if(!enabled||!active||!ctx||ctx.state!=='running')return;
+    const t=ctx.currentTime;
+    if(lastStrike>=0&&t-lastStrike<.075)return;
+    lastStrike=t;
+    const base=roots[index], hz=base*[4,2,3,5][kind];
+    const output=ctx.createGain();
+    output.gain.value=.18;
+    if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=pan;output.connect(p);p.connect(master);}
+    else output.connect(master);
+    const length=[.42,.68,1.65,.52][kind];
+    [1,1.5,2.006].slice(0,kind===2?3:2).forEach((ratio,i)=>{
+      const voice=ctx.createOscillator(), envelope=ctx.createGain();
+      voice.type=kind===1?'triangle':'sine';
+      voice.frequency.setValueAtTime(hz*ratio,t);
+      voice.frequency.exponentialRampToValueAtTime(hz*ratio*(kind===1?.73:.96),t+length);
+      envelope.gain.setValueAtTime(.001,t);
+      envelope.gain.exponentialRampToValueAtTime(.21/(i+1),t+.025+i*.019);
+      envelope.gain.exponentialRampToValueAtTime(.001,t+length);
+      voice.connect(envelope);envelope.connect(output);voice.start(t);voice.stop(t+length+.04);
+    });
+    setTimeout(()=>{output.disconnect();},(length+.25)*1000);
+  }
+  function toggle(){
+    enabled=!enabled;
+    if(enabled)init();
+    if(ctx&&master)master.gain.setTargetAtTime(enabled?.55:0,ctx.currentTime,.085);
+    return enabled;
+  }
+  function close(){if(ctx)void ctx.close().catch(()=>{});ctx=null;active=false;}
+  return {init,note,strike,toggle,close};
+}
+const audio=createScentAudio();
+
+// Four independent islands use the mean of each recorded index (226 valid samples).
+// Values are translated by explicit artistic functions, not physiological thresholds.
+const islands=[
+ {name:'Calm',value:46.55,x:-3.25,z:5.9,rx:2.95,rz:4.50,rise:.12+.14*.4655,opacity:.13+.18*.4655,strands:4,speed:2.8+1.2*.4655,color:'#a8bdad'},
+ {name:'Meditation',value:61.30,x:3.25,z:5.9,rx:3.0,rz:4.65,rise:.15+.35*.613,opacity:.13+.18*.613,strands:6,speed:2.6+.9*.613,color:'#cec0d4'},
+ {name:'Attention',value:22.31,x:-3.25,z:-7.0,rx:2.90,rz:4.55,rise:.09+.16*.2231,opacity:.13+.18*.2231,strands:Math.round(32+80*.2231),speed:3.2+1.0*.2231,color:'#cfbe98'},
+ {name:'Arousal',value:49.96,x:3.25,z:-7.0,rx:2.95,rz:4.5,rise:.11+.24*.4996,opacity:.13+.18*.4996,strands:8,speed:2.8+2.6*.4996,color:'#d4b3a0'}
+];
+function islandRadius(x,z,island){
+  const px=(x-island.x)/island.rx,pz=(z-island.z)/island.rz;
+  return px*px+pz*pz;
+}
+function sampleZone(x,z){
+  let closest=0,best=Infinity;
+  for(let i=0;i<islands.length;i++){
+    const dist=islandRadius(x,z,islands[i]);if(dist<best){best=dist;closest=i;}
+  }
+  if(best>1.45)return {index:-1,name:'Open field',value:null,rise:0,opacity:.17,strands:0,speed:3.4};
+  return {...islands[closest],index:closest};
+}
+function terrainHeight(x,z){
+  let y=0;
+  for(const s of islands){const r=islandRadius(x,z,s);y+=s.rise*Math.exp(-r*2.3)*Math.max(0,1-r/2.25);}
+  return y;
+}
+const terrainGLSL=`
+float bump(vec2 p,vec2 center,vec2 radius,float rise){
+  vec2 q=(p-center)/radius;float r=dot(q,q);
+  return rise*exp(-2.3*r)*max(0.,1.-r/2.25);
+}
+float terrain(vec2 p){
+  return bump(p,vec2(-3.25,5.9),vec2(2.95,4.5),.18517)
+    +bump(p,vec2(3.25,5.9),vec2(3.,4.65),.36455)
+    +bump(p,vec2(-3.25,-7.),vec2(2.9,4.55),.125696)
+    +bump(p,vec2(3.25,-7.),vec2(2.95,4.5),.229904);
+}
+`;
+
+function buildProjectionRoom(group) {
+  const contacts = Array.from({ length: 8 }, () => new T.Vector4(0, 0, -100, 0));
+  const time = { value: 0 };
+  const cue = { value: new T.Vector4(0, 0, -100, 0) };
+  const previousNote = { value: 3 };
+  const sweep = { value: 0 };
+  const propagation={value:4.83};
+  const raisedHand = { value: new T.Vector4(0, 0, 0, -100) };
+  const notes = ['Cedar', 'Citrus', 'Peppermint', 'Sea Breeze'];
+  let steps = 0;
+  let carried = 0;
+  let lastX, lastZ;
+  const lamp = new T.ShaderMaterial({
+    uniforms: { uTime: time, uCue: cue, uPrevious: previousNote, uSweep: sweep, uRaise: raisedHand, uPropagation:propagation },
+    side: T.DoubleSide,
+    vertexShader: `
+      varying vec3 p;
+      varying vec3 normalWorld;
+      void main() {
+        p = (modelMatrix * vec4(position, 1.0)).xyz;
+        normalWorld = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime, uPrevious;
+      uniform vec4 uCue, uRaise;
+      uniform float uSweep,uPropagation;
+      varying vec3 p, normalWorld;
+      vec3 palette(float note, float tone, float veil, float energy) {
+        vec3 shadow, middle, light;
+        if (note < .5) {
+          shadow = vec3(.27,.21,.19);
+          middle = vec3(.53,.41,.34);
+          light = vec3(.77,.68,.59);
+        } else if (note < 1.5) {
+          shadow = vec3(.38,.32,.25);
+          middle = vec3(.70,.57,.40);
+          light = vec3(.88,.80,.66);
+        } else if (note < 2.5) {
+          shadow = vec3(.21,.32,.30);
+          middle = vec3(.37,.56,.48);
+          light = vec3(.71,.79,.70);
+        } else {
+          shadow = vec3(.23,.31,.41);
+          middle = vec3(.41,.53,.66);
+          light = vec3(.73,.80,.83);
+        }
+        vec3 color = mix(shadow, middle, smoothstep(.07,.77,tone));
+        color = mix(color, light, .50 * veil + .23 * smoothstep(.65,1.,tone));
+        return mix(color, light, clamp(energy*.27,0.,.42));
+      }
+
+      vec3 atmosphere(float note, vec3 position, vec3 drift, float energy) {
+        float pace = note < .5 ? .15 : note < 1.5 ? .22 : note < 2.5 ? .29 : .18;
+        float t = uTime * pace;
+        float scale = note < .5 ? .27 : note < 1.5 ? .40 : note < 2.5 ? .52 : .31;
+        vec3 q = position * scale + drift;
+        // Large, irregular volumes and veils stretch smoothly through space.
+        vec3 swirl = vec3(
+          sin(q.y*.83 + q.z*.64 + t),
+          sin(q.z*.72 - q.x*.59 + t*.67),
+          sin(q.x*.64 + q.y*.47 - t*.82)
+        );
+        q += .60*swirl;
+        float broad = .5 + .5*sin(q.x*.71 + q.z*.82 + sin(q.y*.77 + t*.6)*1.24 - t);
+        float fold = .5 + .5*sin(q.z*.92 - q.y*.62 + cos(q.x*.68 - t*.4)*1.4 + t*.43);
+        float lifted = .5 + .5*sin(q.y*.42 + q.x*.6 - q.z*.38 + t*.35);
+        float tone = broad*.49 + fold*.32 + lifted*.19;
+        float filament = .5+.5*cos(q.y*.44+q.z*1.04 + sin(q.x*.81+t*.3)*1.13);
+        float veil = smoothstep(.28,.90,fold)*(.36 + .64*pow(filament,2.0));
+        return palette(note,tone,veil,energy);
+      }
+
+      float islandMask(vec2 pos,vec2 center,vec2 radius){
+        vec2 q=(pos-center)/radius;
+        float r=length(q);
+        float theta=atan(q.y,q.x);
+        r+=.066*sin(theta*3.+r*4.)+.048*cos(theta*5.-r*2.);
+        return 1.-smoothstep(.68,1.19,r);
+      }
+      float pNoise(vec2 v){return fract(sin(dot(v,vec2(127.1,311.7)))*43758.5453);}
+      vec3 islandSurface(vec3 color,vec2 p){
+        float calm=islandMask(p,vec2(-3.25,5.9),vec2(2.95,4.5));
+        float meditation=islandMask(p,vec2(3.25,5.9),vec2(3.,4.65));
+        float attention=islandMask(p,vec2(-3.25,-7.),vec2(2.9,4.55));
+        float arousal=islandMask(p,vec2(3.25,-7.),vec2(2.95,4.5));
+        vec2 q=(p-vec2(-3.25,5.9))*.43;
+        float breath=.5+.5*cos(q.x*.8+q.y*.83-uTime*.19+sin(q.y*.70));
+        color=mix(color,mix(vec3(.35,.48,.43),vec3(.71,.81,.71),breath*.68),calm*.88);
+        q=(p-vec2(3.25,5.9))*vec2(.48,.29);
+        float ri=length(q+vec2(.12*sin(q.y*5.),.16*sin(q.x*4.)));
+        float folds=.5+.5*sin(ri*13.-uTime*.18+.6*sin(q.x*4.));
+        vec3 med=mix(vec3(.43,.39,.50),vec3(.81,.75,.85),.35+.42*folds);
+        color=mix(color,med,meditation*.90);
+        q=(p-vec2(-3.25,-7.))*.78;
+        vec2 cell=floor(q*4.2);
+        float ran=pNoise(cell);
+        vec2 jitter=vec2(.18+.64*ran,.18+.64*fract(ran*19.7));
+        float spark=exp(-dot(fract(q*4.2)-jitter,fract(q*4.2)-jitter)*44.)
+         *smoothstep(.24,.9,ran)*(.72+.28*sin(uTime*.8+ran*6.28));
+        vec3 att=mix(vec3(.51,.43,.29),vec3(.88,.78,.57),.32+.68*spark);
+        color=mix(color,att,attention*.92);
+        q=(p-vec2(3.25,-7.))*.48;
+        float swirl=.5+.5*sin(q.x*2.1+q.y*1.6+sin(q.y*2.1-uTime*.77)*1.4+uTime*.81);
+        float bloom=.5+.5*cos(q.x*.8-q.y*1.9+uTime*.68);
+        vec3 ar=mix(vec3(.54,.31,.29),vec3(.83,.66,.52),.30+.42*swirl+.14*bloom);
+        color=mix(color,ar,arousal*.88);
+        return color;
+      }
+
+      void main(){
+        float age=max(0.,uTime-uCue.z);
+        vec3 delta=p-vec3(uCue.x,0.,uCue.y);
+        float d=length(delta+vec3(.8*sin(p.z*.25),.4*sin(p.x*.3),.5*cos(p.y*.7)));
+        float blend=mix(smoothstep(0.,.68,age),smoothstep(-1.7,3.5,age*uPropagation-d),uSweep);
+        vec3 color=atmosphere(uCue.w,p,vec3(0.),0.);
+        if(blend<.999) color=mix(atmosphere(uPrevious,p,vec3(0.),0.),color,blend);
+        float liftAge=max(0.,uTime-uRaise.w);
+        if(liftAge<3.5){
+          vec3 r=p-uRaise.xyz-vec3(.13*liftAge,liftAge*1.5,-.1*liftAge);
+          float width=.45+liftAge*.8;
+          float glow=exp(-dot(r,r)/(width*width*1.8))*(1.-smoothstep(.7,3.5,liftAge));
+          color=mix(color,vec3(.79,.76,.84),glow*.62);
+        }
+        if(normalWorld.y>.4&&p.y<.8)color=islandSurface(color,p.xz);
+        gl_FragColor=vec4(color,1.);
+        #include <colorspace_fragment>
+      }
+    `
+  });
+
+  function panel(w, h, x, y, z, rx, ry) {
+    const mesh = new T.Mesh(new T.PlaneGeometry(w, h), lamp);
+    mesh.position.set(x, y, z);
+    mesh.rotation.set(rx, ry, 0);
+    group.add(mesh);
+  }
+  const landscape=new T.PlaneGeometry(14,26,72,128);
+  landscape.rotateX(-Math.PI/2);landscape.translate(0,0,-1);
+  const terrainPositions=landscape.attributes.position;
+  for(let i=0;i<terrainPositions.count;i++){
+    terrainPositions.setY(i,terrainHeight(terrainPositions.getX(i),terrainPositions.getZ(i)));
+  }
+  landscape.computeVertexNormals();
+  group.add(new T.Mesh(landscape,lamp));
+  panel(14, 26, 0, 4.55, -1, Math.PI / 2, 0);
+  panel(26, 4.55, -7, 2.275, -1, 0, Math.PI / 2);
+  panel(26, 4.55, 7, 2.275, -1, 0, -Math.PI / 2);
+  panel(14, 4.55, 0, 2.275, -14, 0, 0);
+  panel(14, 4.55, 0, 2.275, 12, 0, Math.PI);
+
+  // Local projections are drawn on small, reusable planes, so complex
+  // patterns are evaluated only over the actual effect area.
+  const detailClock = time;
+  const detailGeometry = new T.PlaneGeometry(1,1,10,10);
+  const detailColors = ['#a48170','#c5a772','#7e9d8c','#819ab2'].map(value=>new T.Color(value));
+  const detailLight = ['#f8e8d1','#f8e9c9','#e7f3dd','#e5f5ff'].map(value=>new T.Color(value));
+  const detailSlots = [];
+  const detailNormal = new Vector3(0,0,1);
+  const makeStamp = () => {
+    const mat = new T.ShaderMaterial({
+      uniforms:{ uTime:detailClock, uBorn:{value:-100}, uKind:{value:0}, uSeed:{value:0},
+        uTint:{value:new T.Color()}, uLight:{value:new T.Color()}, uWall:{value:0}, uDensity:{value:1}, uPigment:{value:.72},uDuration:{value:.47} },
+      side:T.DoubleSide, transparent:true, depthWrite:false, polygonOffset:true,polygonOffsetFactor:-2,
+      vertexShader:`
+        varying vec2 v;
+        uniform float uWall;
+        ${terrainGLSL}
+        void main(){v=(uv-.5)*2.;vec4 world=modelMatrix*vec4(position,1.);if(uWall<.5)world.y=terrain(world.xz)+.012;gl_Position=projectionMatrix*viewMatrix*world;}
+      `,
+      fragmentShader:`
+        uniform float uTime,uBorn,uKind,uSeed,uWall,uDensity,uPigment,uDuration;
+        uniform vec3 uTint,uLight;
+        varying vec2 v;
+        float strand(float x,float w){return exp(-x*x/(w*w));}
+        void main(){
+          float age=max(0.,uTime-uBorn);
+          float spin=uSeed*1.37;
+          vec2 q=v+vec2(.13*sin(v.y*3.7+spin),.12*sin(v.x*3.1-spin));
+          q=mat2(cos(spin),-sin(spin),sin(spin),cos(spin))*q;
+          float theta=atan(q.y,q.x);
+          float r=length(q*vec2(.84,1.13));
+          float fringe=.1*sin(theta*3.0+spin)+.08*cos(theta*5.0-spin*.7);
+          float edge=1.-smoothstep(.43,.94,length(v));
+          float reach=mix(.04,.87,smoothstep(0.,uKind<.5?uDuration:1.15,age));
+          float reveal=1.-smoothstep(reach-.12,reach+.12,r);
+          float life=uWall>.5?1.-smoothstep(3.5,8.,age):1.-smoothstep(18.,32.,age);
+          float flow=q.y*uDensity+sin(q.x*2.25+spin)*.29+cos(q.x*4.1-spin*.3)*.09;
+          float a=strand(flow+.13*sin(q.x*2.8+spin),.037);
+          float b=strand(flow-.16-.07*sin(q.x*4.7-spin),.052);
+          float c=strand(flow+.21+.11*cos(q.x*3.9+spin),.026);
+          float curl=.1*sin(theta*4.+r*6.0+spin)+fringe;
+          float shimmer=strand(r-.48-curl,.029)*(.27+.73*smoothstep(-.3,.83,cos(theta*2.+spin)));
+          float wisps=clamp(a*.9+b*.64+c*.52+shimmer*.38,0.,1.);
+          float glow=exp(-dot(q,q)*3.35);
+          float gradient=.5+.5*sin(q.x*4.0+q.y*2.8+sin(q.y*3.7+spin));
+          vec3 color=mix(uTint,uLight,.49+.51*gradient);
+          float alpha;
+          if(uKind<.5){
+            color=mix(uTint,uLight,.72+.28*gradient);
+            alpha=(wisps*.82+glow*.14)*reveal*edge;
+          }else if(uKind<1.5){
+            float pooling=exp(-pow(max(0.,r+fringe),2.)*2.35);
+            color=mix(uTint,uLight,.16+gradient*.19);
+            alpha=pooling*(uPigment+.16*gradient)*reveal*edge;
+          }else{
+            color=mix(uTint,uLight,.47+.53*gradient);
+            alpha=(wisps*.72+glow*.33)*edge*reveal;
+          }
+          // Sparse glints briefly follow the moving light without a tiled outline.
+          vec2 grain=q*19.0+vec2(.8*sin(q.y*5.),1.1*sin(q.x*3.));
+          vec2 cell=floor(grain);
+          float random=fract(sin(dot(cell,vec2(127.1,311.7))+uSeed)*43758.5453);
+          vec2 center=vec2(.15+.7*random,.19+.62*fract(random*13.7));
+          float point=exp(-dot(fract(grain)-center,fract(grain)-center)*94.);
+          float sparkle=point*smoothstep(.87,.995,random)*reveal*edge
+            *(1.-smoothstep(.18,2.3,age))* (.70+.30*sin(age*8.+random*13.0));
+          color=mix(color,uLight,clamp(sparkle*.9,0.,1.));
+          gl_FragColor=vec4(color,clamp(alpha*life+sparkle*.92,0.,.91));
+          #include <colorspace_fragment>
+        }
+      `
+    });
+    const mesh=new T.Mesh(detailGeometry,mat);
+    mesh.visible=false;
+    group.add(mesh);
+    return mesh;
+  };
+  for(let i=0;i<38;i++) detailSlots.push(makeStamp());
+  let floorCursor=0,wallCursor=0,stampSerial=0;
+  const lastWall=new Vector3(100,100,100);
+  let lastWallTime=-100;
+  function imprint(point,kind,note,seconds,wall=false){
+    const index=wall ? 30+(wallCursor++%8) : floorCursor++%30;
+    const mesh=detailSlots[index], u=mesh.material.uniforms;
+    const serial=++stampSerial;
+    u.uBorn.value=seconds;
+    u.uKind.value=kind;
+    u.uSeed.value=serial*1.618;
+    u.uTint.value.copy(detailColors[note]);
+    u.uLight.value.copy(detailLight[note]);
+    u.uWall.value=wall?1:0;
+    const section=sampleZone(point.x,point.z);
+    u.uDensity.value=.75+Math.min(1,section.strands/50)*.8;
+    u.uPigment.value=.47+section.opacity*1.1;
+    u.uDuration.value=.72-section.speed*.07;
+    const size=wall?2.45:kind===0?2.5+(serial%3)*.37:3.1;
+    mesh.scale.set(size,size*(.74+(serial%4)*.14),1);
+    mesh.position.copy(point);
+    if(wall){
+      const normal=new Vector3();
+      if(Math.abs(point.x)>6.99)normal.set(-Math.sign(point.x),0,0);
+      else normal.set(0,0,point.z<0?1:-1);
+      mesh.position.addScaledVector(normal,.009);
+      mesh.quaternion.setFromUnitVectors(detailNormal,normal);
+      mesh.rotateZ((serial%5-2)*.19);
+    }else{
+      mesh.position.y=.004+(index%5)*.0003;
+      mesh.rotation.set(-Math.PI/2,0,serial*.81);
+    }
+    mesh.renderOrder=1+serial*.001;
+    mesh.visible=true;
+  }
+
+  // The attention island has exactly 50 suspended pinpoints from its mean index.
+  const dots=Number(islands[2].strands);
+  const dotPositions=[],dotColors=[];
+  const dotTint=new T.Color('#f0dec2');
+  for(let j=0;j<dots;j++){
+    const a=j*2.399963,r=Math.sqrt((j+.5)/dots);
+    const x=islands[2].x+Math.cos(a)*r*2.22,z=islands[2].z+Math.sin(a)*r*3.3;
+    const y=terrainHeight(x,z)+.35+(j%7)*.24;
+    dotPositions.push(x,y,z);
+    dotColors.push(dotTint.r,dotTint.g,dotTint.b);
+  }
+  const dotGeo=new T.BufferGeometry();
+  dotGeo.setAttribute('position',new T.Float32BufferAttribute(dotPositions,3));
+  dotGeo.setAttribute('color',new T.Float32BufferAttribute(dotColors,3));
+  const dotCanvas=document.createElement('canvas');
+  dotCanvas.width=dotCanvas.height=64;
+  const dc=dotCanvas.getContext('2d'),gradient=dc.createRadialGradient(32,32,0,32,32,31);
+  gradient.addColorStop(0,'rgba(255,253,232,1)');gradient.addColorStop(.32,'rgba(255,243,211,.75)');gradient.addColorStop(1,'rgba(255,243,211,0)');
+  dc.fillStyle=gradient;dc.fillRect(0,0,64,64);
+  const dotTexture=new T.CanvasTexture(dotCanvas);
+  const dotsMesh=new T.Points(dotGeo,new T.PointsMaterial({map:dotTexture,color:0xffffff,vertexColors:true,size:.12,transparent:true,depthWrite:false,opacity:.88}));
+  group.add(dotsMesh);
+
+  // The player is a soft presence rather than an anatomical avatar.
+  const presenceCanvas=document.createElement('canvas');
+  presenceCanvas.width=presenceCanvas.height=128;
+  const pc=presenceCanvas.getContext('2d');
+  const pg=pc.createRadialGradient(64,64,0,64,64,64);
+  pg.addColorStop(0,'rgba(246,251,241,.94)');
+  pg.addColorStop(.20,'rgba(235,244,229,.70)');
+  pg.addColorStop(.65,'rgba(221,237,224,.22)');
+  pg.addColorStop(1,'rgba(221,237,224,0)');
+  pc.fillStyle=pg;pc.fillRect(0,0,128,128);
+  const presenceMap=new T.CanvasTexture(presenceCanvas);presenceMap.colorSpace=T.SRGBColorSpace;
+  const presence=new T.Mesh(new T.PlaneGeometry(1.22,1.22),new T.MeshBasicMaterial({
+    map:presenceMap,transparent:true,depthWrite:false,opacity:.75,side:T.DoubleSide
+  }));
+  presence.rotation.x=-Math.PI/2;group.add(presence);
+  // Preserve an unmistakable, soft trail for each footfall, while the
+  // surrounding colour is rendered by the continuous atmospheric field.
+  const printCanvas = document.createElement('canvas');
+  printCanvas.width = 96;
+  printCanvas.height = 176;
+  const ink = printCanvas.getContext('2d');
+  ink.save();
+  ink.translate(48,88);
+  ink.scale(1,1);
+  const fade = ink.createRadialGradient(0,0,2,0,0,43);
+  fade.addColorStop(0,'rgba(248,242,232,.88)');
+  fade.addColorStop(.40,'rgba(248,242,232,.58)');
+  fade.addColorStop(.74,'rgba(248,242,232,.16)');
+  fade.addColorStop(1,'rgba(248,242,232,0)');
+  ink.fillStyle = fade;
+  ink.fillRect(-48,-52,96,104);
+  ink.restore();
+  const printMap = new T.CanvasTexture(printCanvas);
+  printMap.colorSpace = T.SRGBColorSpace;
+  const printGeometry = new T.PlaneGeometry(.48,.48);
+  const prints = contacts.map(() => {
+    const mesh = new T.Mesh(printGeometry,new T.MeshBasicMaterial({
+      map: printMap, color: '#e7e1d7', transparent:true, depthWrite:false, opacity:.75,
+      polygonOffset:true, polygonOffsetFactor:-1
+    }));
+    mesh.rotation.order = 'YXZ';
+    mesh.rotation.x = -Math.PI/2;
+    mesh.renderOrder = 2;
+    mesh.visible = false;
+    group.add(mesh);
+    return mesh;
+  });
+
+  function clear() {
+    carried = steps = 0;
+    lastX = lastZ = undefined;
+    cue.value.set(0,0,-100,3);
+    previousNote.value = 3;
+    sweep.value = 0;
+    floorCursor=wallCursor=stampSerial=0;
+    lastWallTime=-100;
+    detailSlots.forEach(mesh=>{mesh.visible=false;});
+    raisedHand.value.set(0,0,0,-100);
+    contacts.forEach(contact => contact.set(0,0,-100,0));
+    prints.forEach(print => { print.visible = false; });
+  }
+
+  function update(ms, x, z, yaw) {
+    const seconds = ms*.001;
+    time.value = seconds;
+    dotsMesh.position.y=.075*Math.sin(seconds*.52);
+    const movement = lastX === undefined ? 0 : Math.hypot(x-lastX,z-lastZ);
+    if (movement < 1.7) carried += movement;
+    else carried = 0;
+    const cadence = steps ? .58 : .24;
+    const advance=Math.min(1,carried/cadence);
+    const front=-.32;
+    const local=sampleZone(x,z);
+    presence.position.set(x,terrainHeight(x,z)+.023,z);
+    presence.scale.setScalar(.78+.22*Math.sin(advance*Math.PI));
+    presence.material.opacity=.67+.21*Math.sin(advance*Math.PI);
+    if (carried >= cadence) {
+      const entry = steps % contacts.length;
+      const side = 0;
+      const forward = front - .064;
+      const px = x + Math.cos(yaw)*side + Math.sin(yaw)*forward;
+      const pz = z - Math.sin(yaw)*side + Math.cos(yaw)*forward;
+      const mode=steps%5;
+      propagation.value=sampleZone(px,pz).speed;
+      const settled=seconds-cue.value.z>(sweep.value?6.4:.75);
+      let response=mode===1||mode===4?1:0;
+      if(mode===2&&settled){
+        previousNote.value=cue.value.w;
+        sweep.value=1;
+        cue.value.set(px,pz,seconds,(cue.value.w+1)%notes.length);
+        response=2;
+      }else{
+        imprint(new Vector3(px,0,pz),response,cue.value.w,seconds);
+      }
+      audio.strike(response,cue.value.w,side<0?-.28:.28);
+      if(response===2) audio.note(cue.value.w);
+      contacts[entry].set(px,pz,seconds,cue.value.w);
+      const mark = prints[entry];
+      mark.position.set(px,terrainHeight(px,pz)+.024,pz);
+      mark.rotation.y = yaw;
+      mark.scale.setScalar(.86+local.opacity);
+      mark.visible = true;
+      carried = 0;
+      steps++;
+    }
+    prints.forEach((print,i) => {
+      const age = seconds-contacts[i].z;
+      if (!print.visible) return;
+      print.material.opacity = .80*(1-T.MathUtils.smoothstep(age,.9,4.7));
+      if (age >= 4.7) print.visible = false;
+    });
+    for(const mesh of detailSlots){
+      if(mesh.visible&&seconds-mesh.material.uniforms.uBorn.value>(mesh.material.uniforms.uWall.value?8:32))mesh.visible=false;
+    }
+    lastX=x;
+    lastZ=z;
+    return notes[cue.value.w];
+  }
+
+  function touch(now, point, side) {
+    const seconds=now*.001;
+    if(seconds-lastWallTime<.26&&point.distanceTo(lastWall)<.20)return;
+    lastWall.copy(point);
+    lastWallTime=seconds;
+    imprint(point,2,cue.value.w,seconds,true);
+    audio.strike(3,cue.value.w,side*.46);
+  }
+
+  function raise(now, point) {
+    raisedHand.value.set(point.x,point.y,point.z,now*.001);
+    audio.strike(2,cue.value.w,0);
+  }
+
+  return { clear, update, touch, raise, sampleZone, terrainHeight };
+}
+
+const SCALE_RATIO=1/70;
+const REFERENCE_HEIGHT=1.70;
+function createCalibration(group){
+  const basic=(color)=>new T.MeshStandardMaterial({color,roughness:.83});
+  function box(x,y,z,w,h,d,material){const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),material);mesh.position.set(x,y,z);group.add(mesh);return mesh;}
+  const floor=basic('#bfc6bd'),wall=basic('#e1ddcf'),object=basic('#869f9b');
+  box(0,-.06,-1,14,.12,26,floor);
+  const grid=new T.GridHelper(26,26,0x7c8581,0xa9b0ab);grid.position.set(0,.007,-1);group.add(grid);
+  box(-7,2.275,-1,.15,4.55,26,wall);box(7,2.275,-1,.15,4.55,26,wall);
+  box(0,2.275,12,14,4.55,.15,wall);
+  // Two jambs and a lintel define a 1.0 × 2.1 m opening.
+  box(-3.75,2.275,-14,6.5,4.55,.15,wall);box(3.75,2.275,-14,6.5,4.55,.15,wall);box(0,3.325,-14,1,2.45,.15,wall);
+  box(-3,.45,3,1,.9,1,object);box(3,.85,-2,.55,REFERENCE_HEIGHT,.55,object);box(-3,1.1,-6,1.3,2.2,1,object);
+  const directions=new T.Group(); group.add(directions);
+  for(const [x,z,rot] of [[0,4,0],[0,-3,0],[3,0,-Math.PI/2]]){
+    const arrow=new T.ArrowHelper(new Vector3(Math.sin(rot),0,-Math.cos(rot)),new Vector3(x,.025,z),1.3,0x54716d,.35,.25);directions.add(arrow);
+  }
+  const light=new T.HemisphereLight(0xffffff,0x90908a,2.0);group.add(light);
+}
+async function loadScaledModel(group,path){
+  const allowed=/^assets\/models\/[a-zA-Z0-9_.-]+\.(glb|gltf)$/i;
+  if(!allowed.test(path))throw new Error('Choose a .glb or .gltf in assets/models.');
+  const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+  const gltf=await new GLTFLoader().loadAsync(new URL(path,document.baseURI).href);
+  const model=gltf.scene;
+  model.scale.multiplyScalar(1/SCALE_RATIO);
+  model.updateMatrixWorld(true);
+  const bounds=new T.Box3().setFromObject(model);
+  if(bounds.isEmpty())throw new Error('The model has no geometry.');
+  model.position.y-=bounds.min.y;
+  const center=bounds.getCenter(new Vector3());
+  model.position.x-=center.x;model.position.z-=center.z;
+  group.add(model);
+  group.add(new T.HemisphereLight(0xffffff,0x90908a,2));
+  group.updateMatrixWorld(true);
+  return new T.Box3().setFromObject(model);
+}
+
+const $ = selector => document.querySelector(selector);
+const viewport = $('#scene');
+const message = $('#message');
+const [vr, start, stop, reset] = ['#vr', '#start', '#stop', '#reset'].map($);
+const labels = { walk: 'Walk forward', right: 'Turn right', left: 'Turn left', look: 'Look vertically' };
+const handName = id => ({ left: 'Left', right: 'Right' })[id] ?? 'Hand';
+const renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+let renderScale = 1;
+let slowWindows = 0;
+let fastWindows = 0;
+renderer.setPixelRatio(renderScale);
+renderer.xr.setFramebufferScaleFactor(.75);
+viewport.append(renderer.domElement);
+const scene = new T.Scene();
+scene.background = new T.Color('#b8c3ca');
+scene.fog = new T.FogExp2('#b8c3ca', .025);
+
+const rig = new T.Group();
+const camera = new T.PerspectiveCamera(65, 1, 0.035, 100);
+rig.add(camera);
+scene.add(rig);
+const locomotion = new Locomotion(rig);
+const engine = new GestureEngine();
+const head = new T.Vector3();
+const rotation = new T.Quaternion();
+const desktopView = new T.Euler(0, 0, 0, 'YXZ');
+const targetView = new T.Quaternion();
+let fallbackHeight = null;
+let terrainOffset=0;
+let previousTime;
+let vrStarted = 0;
+let lastXRHint;
+
+function resetView() {
+  engine.reset();
+  locomotion.reset();
+  fallbackHeight = null;
+  terrainOffset=0;
+  desktopView.set(-.29, 0, 0);
+  camera.position.set(0, EYE_HEIGHT, 0);
+  camera.quaternion.setFromEuler(desktopView);
+  camera.fov = 65;
+  camera.updateProjectionMatrix();
+  previousTime = undefined;
+  responsiveSpace.clear();
+  bodyYaw = 0;
+  handLookOrigin = null;
+}
+
+const projectionRoom = new T.Group();
+scene.add(projectionRoom);
+const responsiveSpace = buildProjectionRoom(projectionRoom);
+const handRoot=new T.Group();
+scene.add(handRoot);
+const updateHands = buildTrackedHands(handRoot,responsiveSpace);
+const soundToggle=$('#sound-toggle');
+soundToggle.addEventListener('click',()=>{
+  const enabled=audio.toggle();
+  soundToggle.textContent=enabled?'Sound On':'Sound Off';
+  soundToggle.setAttribute('aria-pressed',String(enabled));
+});
+window.addEventListener('pointerdown',()=>audio.init(),{passive:true});
+window.addEventListener('keydown',()=>audio.init());
+const visitorPosition = new Vector3();
+const facing = new Vector3();
+const desktopHit = new Vector3();
+const aim = new T.Ray();
+const boundaries = new T.Box3(new Vector3(-7,0,-14),new Vector3(7,4.55,12));
+let bodyYaw = 0;
+let handLookOrigin = null;
+resetView();
+const parameters=new URLSearchParams(location.search);
+const calibrationMode=parameters.get('mode')==='calibration';
+const modelPath=parameters.get('model');
+if(calibrationMode||modelPath){
+  const alternative=new T.Group();scene.add(alternative);
+  if(modelPath){
+    loadScaledModel(alternative,modelPath).then(bounds=>{
+      projectionRoom.visible=false;
+      locomotion.setBounds(bounds.min.x+.25,bounds.max.x-.25,bounds.min.z+.25,bounds.max.z-.25);
+      locomotion.reset();
+      message.textContent='Imported model expanded from 1:70 to real-world metres.';
+    }).catch(error=>{message.textContent='Model could not load: '+error.message;});
+  }else{
+    createCalibration(alternative);
+    projectionRoom.visible=false;
+  }
+}
+
+function sign(text, width, height) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  const texture = new T.CanvasTexture(canvas);
+  texture.colorSpace = T.SRGBColorSpace;
+  const mesh = new T.Mesh(new T.PlaneGeometry(width, height), new T.MeshBasicMaterial({ map: texture, transparent: true }));
+  function update(value) {
+    ctx.clearRect(0, 0, 512, 128);
+    ctx.fillStyle = '#18251e';
+    ctx.beginPath();
+    ctx.roundRect(0, 0, 512, 128, 20);
+    ctx.fill();
+    ctx.fillStyle = '#dff5cd';
+    ctx.font = '600 48px system-ui';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(value, 256, 64, 476);
+    texture.needsUpdate = true;
+  }
+  update(text);
+  return { mesh, update };
+}
+
+const hud = sign('Waiting for hands', .31, .078);
+hud.mesh.visible = false;
+hud.mesh.material.depthTest = false;
+hud.mesh.renderOrder = 10;
+rig.add(hud.mesh);
+const hudOffset = new T.Vector3();
+let lastHud = '';
+function drawHUD(text) {
+  if (text !== lastHud) {
+    hud.update(text);
+    lastHud = text;
+  }
+  hud.mesh.visible = true;
+  hudOffset.set(0, -.38, -1.05).applyQuaternion(rotation);
+  hud.mesh.position.copy(head).add(hudOffset);
+  hud.mesh.quaternion.copy(rotation);
+}
+
+const rows = ['XR session', 'Hand tracking', 'Active hand', 'Active pinch', 'Walk speed', 'Turn speed', 'Scale', 'Projection', 'FPS'].map(label => {
+  const row = document.createElement('div');
+  const dt = document.createElement('dt');
+  const dd = document.createElement('dd');
+  dt.textContent = label;
+  row.append(dt, dd);
+  $('#debug').append(row);
+  return dd;
+});
+let lastDataIndex=-2;
+function updateSpatialReadout(zone){
+  if(!zone||zone.index===lastDataIndex)return;
+  lastDataIndex=zone.index;
+  $('#data-window').textContent=zone.index<0?'Open field · choose any island':zone.name+' island';
+  document.querySelectorAll('#data-track [data-window]').forEach(el=>el.classList.toggle('active',Number(el.dataset.window)===zone.index));
+  $('#data-value').textContent=zone.value===null?'—':zone.value.toFixed(2);
+  $('#data-height').textContent=zone.index<0?'—':zone.rise.toFixed(2)+' m';
+  $('#data-speed').textContent=zone.index<0?'—':zone.speed.toFixed(2)+' m/s';
+}
+
+let debugTime = -Infinity;
+let frameCount = 0;
+let fpsFrom;
+let fps = 0;
+
+const desktop = new DesktopHands($('#preview'), updateUI);
+const xr = new XRManager(renderer, updateUI, () => {
+  desktop.stop();
+  resetView();
+  vrStarted = performance.now();
+  lastXRHint = undefined;
+}, () => {
+  hud.mesh.visible = false;
+  resetView();
+  requestAnimationFrame(resize);
+});
+
+function updateUI(text) {
+  if (text) message.textContent = text;
+  vr.disabled = xr.busy || !xr.supported;
+  vr.textContent = xr.session ? 'Exit VR' : 'Enter VR';
+  const desktopMode = !xr.session && !xr.busy;
+  start.disabled = !desktopMode || desktop.starting || !!desktop.stream;
+  stop.disabled = !desktopMode || !(desktop.starting || desktop.stream);
+  reset.disabled = xr.busy;
+}
+
+vr.addEventListener('click', () => void xr.toggle());
+start.addEventListener('click', () => void desktop.start());
+stop.addEventListener('click', () => {
+  desktop.stop('Camera off.');
+  engine.reset();
+});
+reset.addEventListener('click', resetView);
+
+let pointer = null;
+viewport.addEventListener('pointerdown', event => {
+  if (xr.session || pointer !== null || event.button !== 0) return;
+  pointer = event.pointerId;
+  viewport.setPointerCapture(pointer);
+});
+viewport.addEventListener('lostpointercapture', event => {
+  if (event.pointerId === pointer) pointer = null;
+});
+viewport.addEventListener('pointermove', event => {
+  if (event.pointerId !== pointer || xr.session) return;
+  desktopView.y -= event.movementX * .004;
+  desktopView.x = T.MathUtils.clamp(desktopView.x - event.movementY * .004, -1.48, 1.48);
+});
+
+function resize() {
+  if (renderer.xr.isPresenting) return;
+  const { clientWidth: width, clientHeight: height } = viewport;
+  if (!width || !height) return;
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+  renderer.setSize(width, height, false);
+}
+const observer = new ResizeObserver(resize);
+observer.observe(viewport);
+resize();
+updateUI('Desktop mode is ready. Start the camera for hand tracking.');
+void xr.detect().then(() => {
+  if (!xr.supported && !desktop.starting && !desktop.stream) updateUI('Immersive VR is unavailable in this browser. You can explore on desktop.');
+});
+
+const controls = new Map([['KeyW','walk'],['ArrowUp','lookUp'],['ArrowDown','lookDown'],['KeyA','left'],['ArrowLeft','left'],['KeyD','right'],['ArrowRight','right']]);
+const keys = new Set();
+let desktopTouch = false, desktopRaise = false;
+window.addEventListener('keydown', event => {
+  if (xr.session || event.target.closest?.('input, textarea, select, button, [contenteditable=true]')) return;
+  if (!event.repeat && event.code === 'KeyE') desktopTouch = true;
+  if (!event.repeat && event.code === 'KeyR') desktopRaise = true;
+  if (!controls.has(event.code)) return;
+  event.preventDefault();
+  keys.add(event.code);
+});
+window.addEventListener('keyup', event => keys.delete(event.code));
+window.addEventListener('blur', () => keys.clear());
+document.addEventListener('visibilitychange', () => keys.clear());
+
+renderer.setAnimationLoop((now, frame) => {
+  const dt = previousTime === undefined ? 0 : Math.min(Math.max((now - previousTime) / 1000, 0), .085);
+  previousTime = now;
+  let hands = [];
+  let pose = null;
+  let status = 'Camera off';
+  if (xr.session) {
+    const canTrack = frame && xr.space && xr.session.visibilityState === 'visible';
+    pose = canTrack ? frame.getViewerPose(xr.space) : null;
+    if (pose) {
+      head.copy(pose.transform.position);
+      rotation.copy(pose.transform.orientation);
+      if (!xr.floor && fallbackHeight === null) {
+        fallbackHeight = EYE_HEIGHT - head.y;
+        rig.position.y = fallbackHeight;
+      }
+      hands = readXRHands(frame, xr.space);
+    }
+    const handEnabled = Boolean(globalThis.XRFrame?.prototype.getJointPose ?? frame?.getJointPose) && (xr.session.enabledFeatures?.includes('hand-tracking') ?? true);
+    if (!handEnabled) status = 'Hand tracking unavailable';
+    else if (!pose) status = 'Waiting for head tracking';
+    else if (hands.length) status = hands.length === 1 ? '1 hand tracked' : '2 hands tracked';
+    else if (performance.now() - vrStarted > 3000) status = 'Enable Quest hand tracking';
+    else status = 'Waiting for hands';
+    if (status !== lastXRHint) {
+      lastXRHint = status;
+      updateUI(status === 'Enable Quest hand tracking' ? 'No hands detected. Enable hand tracking in Quest settings and put down the controllers.' : status);
+    }
+  } else {
+    const look = Number(keys.has('ArrowUp')) - Number(keys.has('ArrowDown'));
+    desktopView.x = T.MathUtils.clamp(desktopView.x + look * dt * 1.42, -1.52, 1.52);
+    targetView.setFromEuler(desktopView);
+    camera.quaternion.slerp(targetView, 1 - Math.exp(-24 * dt));
+    head.copy(camera.position);
+    rotation.copy(camera.quaternion);
+    if (!xr.busy) hands = desktop.sample(now);
+    status = hands.length ? hands.length === 1 ? '1 hand tracked' : '2 hands tracked' : desktop.starting ? 'Starting camera' : desktop.stream ? 'Waiting for hands' : 'Camera off';
+  }
+
+  const gesture = engine.update(hands, !xr.session);
+  const lookHand = gesture.action === 'look' ? hands.find(hand => hand.id === gesture.active[0]) : null;
+  if (lookHand && Number.isFinite(lookHand.screenY)) {
+    handLookOrigin ??= { id: lookHand.id, y: lookHand.screenY };
+    if (handLookOrigin.id !== lookHand.id) handLookOrigin = { id: lookHand.id, y: lookHand.screenY };
+    const offset = handLookOrigin.y - lookHand.screenY;
+    const rate = Math.sign(offset) * Math.max(0, Math.abs(offset) - .025) * 9.0;
+    desktopView.x = T.MathUtils.clamp(desktopView.x + rate * dt, -1.52, 1.52);
+  } else {
+    handLookOrigin = null;
+  }
+  const keyboard = xr.session || xr.busy || document.hidden ? null : [...keys].map(key => controls.get(key)).find(value => value !== 'lookUp' && value !== 'lookDown');
+  const action = gesture.action === 'look' ? keyboard : gesture.action ?? keyboard;
+  const speed = locomotion.step(action, dt, head, rotation);
+  visitorPosition.copy(head).applyQuaternion(rig.quaternion).add(rig.position);
+  const targetTerrain=projectionRoom.visible?responsiveSpace.terrainHeight(visitorPosition.x,visitorPosition.z):0;
+  terrainOffset+=(targetTerrain-terrainOffset)*(1-Math.exp(-5*dt));
+  rig.position.y=(fallbackHeight??0)+terrainOffset;
+  visitorPosition.copy(head).applyQuaternion(rig.quaternion).add(rig.position);
+  facing.set(0, 0, -1).applyQuaternion(rotation).applyQuaternion(rig.quaternion);
+  if (facing.x * facing.x + facing.z * facing.z > .012) bodyYaw = Math.atan2(-facing.x, -facing.z);
+  handRoot.position.copy(rig.position);
+  handRoot.quaternion.copy(rig.quaternion);
+  handRoot.updateMatrixWorld(true);
+  updateHands(now,frame,xr.space,head,bodyYaw-rig.rotation.y,Boolean(pose),!xr.session);
+  if (!xr.session && desktopTouch) {
+    aim.origin.copy(visitorPosition);
+    aim.direction.set(facing.x,.06,facing.z).normalize();
+    if (aim.intersectBox(boundaries,desktopHit)) responsiveSpace.touch(now,desktopHit,1);
+    desktopTouch = false;
+  }
+  if (!xr.session && desktopRaise) {
+    desktopHit.copy(visitorPosition);
+    desktopHit.y += .23;
+    responsiveSpace.raise(now,desktopHit);
+    desktopRaise = false;
+  }
+  const phase = projectionRoom.visible ? responsiveSpace.update(now, visitorPosition.x, visitorPosition.z, bodyYaw) : 'Scale study · 1:70';
+  const badge = $('#route-label');
+  if(projectionRoom.visible)updateSpatialReadout(responsiveSpace.sampleZone(visitorPosition.x,visitorPosition.z));
+  if (badge.textContent !== phase) badge.textContent = phase;
+  if (pose) drawHUD(labels[gesture.action] ?? (hands.length ? 'Ready' : status));
+  else hud.mesh.visible = false;
+
+  fpsFrom ??= now;
+  frameCount++;
+  if (now - fpsFrom >= 500) {
+    fps = 1000 * frameCount / (now - fpsFrom);
+    fpsFrom = now;
+    frameCount = 0;
+    if (!xr.session && !xr.busy && !document.hidden) {
+      slowWindows = fps < 44 ? slowWindows + 1 : 0;
+      fastWindows = fps >= 57 ? fastWindows + 1 : 0;
+      const nextScale = slowWindows >= 2 ? Math.max(.65, renderScale - .15)
+        : fastWindows >= 8 ? Math.min(1, renderScale + .05) : renderScale;
+      if (nextScale !== renderScale) {
+        renderScale = nextScale;
+        renderer.setPixelRatio(renderScale);
+        slowWindows = fastWindows = 0;
+      }
+    }
+  }
+  if (now - debugTime >= 120) {
+    debugTime = now;
+    const values = [
+      xr.busy ? 'Switching modes' : xr.session ? (xr.floor ? 'local-floor' : 'local') : 'Desktop',
+      status, gesture.active.map(handName).join(' + ') || '—', labels[gesture.action] || '—',
+      (action === 'walk' ? speed : 0).toFixed(2) + ' m/s',
+      (action === 'right' || action === 'left' ? Math.abs(speed) * 180 / Math.PI : 0).toFixed(1) + ' °/s',
+      '1:70', phase, fps ? fps.toFixed(0) : '—',
+    ];
+    rows.forEach((row, i) => { row.textContent = values[i]; });
+  }
+  renderer.render(scene,camera);
+});
+
+window.addEventListener('pagehide', event => {
+  desktop.stop();
+  if (xr.session) void xr.session.end().catch(() => {});
+  if (event.persisted) return;
+  renderer.setAnimationLoop(null);
+  audio.close();
+  observer.disconnect();
+  const resources = new Set();
+  scene.traverse(object => {
+    if (object.geometry) resources.add(object.geometry);
+    for (const material of [object.material].flat().filter(Boolean)) {
+      resources.add(material);
+      for (const value of Object.values(material)) if (value?.isTexture) resources.add(value);
+    }
+  });
+  resources.forEach(resource => resource.dispose());
+  renderer.dispose();
+});
+
+} catch (error) {
+ document.querySelector('#message').textContent = 'The 3D scene could not load. Check your internet connection and WebGL 2 support.';
+ console.error(error);
+}
+</script>
+</body>
+</html>
