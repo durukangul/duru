@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RESONANCE // PLAY — Spatial Sound Playground</title>
+  <style>
+    :root {
+      --bg: #141618;
+      --paper: #1c1f22;
+      --card: #24282c;
+      --ink: #f0eee9;
+      --muted: #8e9498;
+      --line: #33383c;
+      --accent: #ff6b4a;
+      --accent-soft: #ffa896;
+      --marble: #4ce0b6;
+      --wood: #f4b41a;
+      --velvet: #e84a5f;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px/1.5 Inter, system-ui, sans-serif; user-select: none; }
+    button, select, input { font: inherit; cursor: pointer; }
+
+    .shell { height: 100dvh; display: grid; grid-template-rows: 56px 1fr 56px; max-width: 1600px; margin: 0 auto; }
+    
+    .top { display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-bottom: 1px solid var(--line); background: var(--paper); z-index: 10; }
+    .brand { font-size: 14px; letter-spacing: 0.16em; font-weight: 900; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .counter { font-size: 11px; font-weight: 700; color: var(--muted); font-family: monospace; }
+
+    .slide { display: none; overflow: auto; padding: clamp(16px, 2.5vw, 36px); }
+    .slide.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .eyebrow { font-size: 11px; letter-spacing: 0.18em; color: var(--accent); font-weight: 800; text-transform: uppercase; margin-bottom: 8px; }
+    h1 { font-size: clamp(34px, 5vw, 64px); line-height: 0.98; letter-spacing: -0.04em; margin: 0 0 14px; font-weight: 900; }
+    h2 { font-size: clamp(22px, 3.2vw, 36px); line-height: 1.05; margin: 0 0 12px; font-weight: 800; }
+    p { color: #a0a6aa; font-size: 14px; margin: 0 0 10px; max-width: 750px; }
+    .lead { font-size: clamp(15px, 1.8vw, 20px); line-height: 1.4; color: var(--ink); }
+
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+    .tag { display: inline-block; border-radius: 20px; padding: 3px 8px; font-size: 10px; font-weight: 800; text-transform: uppercase; margin-bottom: 8px; }
+
+    /* Playground Canvas Layout */
+    .play-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 0.85fr); gap: 16px; min-height: 520px; margin-top: 12px; }
+    .viewport { position: relative; background: #0b0c0d; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; min-height: 480px; box-shadow: inset 0 0 30px rgba(0,0,0,0.9); }
+    .viewport canvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0; cursor: crosshair; }
+    
+    .overlay-bar { position: absolute; left: 14px; top: 14px; display: flex; gap: 8px; pointer-events: none; }
+    .hud-chip { background: rgba(28,31,34,0.85); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; font-size: 11px; font-weight: 700; color: var(--ink); backdrop-filter: blur(4px); }
+
+    .controls { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; max-height: 78vh; }
+    .control-group { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+    .control-group:last-child { border-bottom: none; }
+    .control-title { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--muted); letter-spacing: 0.08em; margin-bottom: 6px; display: flex; justify-content: space-between; }
+
+    .btn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .btn-mode { border: 1px solid var(--line); background: var(--paper); border-radius: 8px; padding: 7px 4px; color: var(--ink); font-size: 11px; font-weight: 700; text-align: center; transition: all 0.15s ease; }
+    .btn-mode.active[data-mat="marble"] { background: var(--marble); color: #000; border-color: var(--marble); }
+    .btn-mode.active[data-mat="wood"] { background: var(--wood); color: #000; border-color: var(--wood); }
+    .btn-mode.active[data-mat="velvet"] { background: var(--velvet); color: #fff; border-color: var(--velvet); }
+    .btn-mode.active[data-shape] { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .slider-row { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+    .slider-row label { font-size: 11px; font-weight: 700; color: #cbd0d4; display: flex; justify-content: space-between; }
+    input[type=range] { width: 100%; accent-color: var(--accent); height: 4px; background: var(--line); border-radius: 2px; }
+
+    .btn-action { border: none; background: var(--accent); color: #fff; border-radius: 8px; padding: 9px; font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; transition: opacity 0.15s ease; }
+    .btn-action:hover { opacity: 0.9; }
+
+    .footer { border-top: 1px solid var(--line); background: var(--paper); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; position: relative; }
+    .nav { display: flex; align-items: center; gap: 8px; }
+    .nav button { border: 1px solid var(--line); background: var(--card); border-radius: 6px; padding: 6px 12px; color: var(--ink); font-weight: 700; font-size: 12px; }
+    .nav button:disabled { opacity: 0.3; cursor: default; }
+    .progress { height: 3px; background: var(--line); position: absolute; bottom: 0; left: 0; right: 0; }
+    .progress span { display: block; height: 100%; background: var(--accent); width: 0; transition: width 0.2s ease; }
+
+    @media(max-width: 850px) {
+      .slide { padding: 16px 12px; }
+      .grid3, .play-layout { grid-template-columns: 1fr; }
+      .viewport { min-height: 380px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="shell">
+  <header class="top">
+    <div class="brand">RESONANCE<span>//</span>PLAY</div>
+    <div id="topCount" class="counter">01 / 05</div>
+  </header>
+
+  <main>
+    <!-- Slide 1: Intro -->
+    <section class="slide active">
+      <div class="eyebrow">Interactive Sound Playground</div>
+      <h1>ROOMS ARE<br><span>INSTRUMENTS.</span></h1>
+      <p class="lead">Tap anywhere to emit sound particles. Watch and hear how material textures, dynamic geometries, and angled interior baffles shape spatial audio into visual music.</p>
+    </section>
+
+    <!-- Slide 2: Material Mechanics -->
+    <section class="slide">
+      <div class="eyebrow">Material Mechanics</div>
+      <h2>3 Visual & Audio Surface Textures</h2>
+      <div class="grid3">
+        <article class="card">
+          <span class="tag" style="background:var(--marble); color:#000;">Polished Marble</span>
+          <h3 style="margin:0 0 6px;">Hyper-Bouncy & High-Pitch</h3>
+          <p>Bright cyan polished texture. Produces loud, sharp, high-pitched crystal chimes upon every impact.</p>
+        </article>
+        <article class="card">
+          <span class="tag" style="background:var(--wood); color:#000;">Slatted Wood</span>
+          <h3 style="margin:0 0 6px;">Scattered Warm Tones</h3>
+          <p>Warm amber ribbed timber slats. Scatters particles and plays warm organic marimba/percussion tones.</p>
+        </article>
+        <article class="card">
+          <span class="tag" style="background:var(--velvet); color:#fff;">Acoustic Velvet</span>
+          <h3 style="margin:0 0 6px;">Soft Acoustic Mute</h3>
+          <p>Crimson tufted felt panels. Absorbs wave energy instantly with soft, low-frequency muted thuds.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Slide 3: Interactive Playground -->
+    <section class="slide">
+      <div class="eyebrow">Playground Studio</div>
+      <h2>Tap Canvas to Play Audio-Visual Waves</h2>
+      
+      <div class="play-layout">
+        <div class="viewport" id="viewportContainer">
+          <canvas id="playCanvas"></canvas>
+          <div class="overlay-bar">
+            <div class="hud-chip">✦ TAP TO DROP SOUND</div>
+            <div class="hud-chip" id="soundStatusTag">🔊 AUDIO ACTIVE</div>
+          </div>
+        </div>
+
+        <aside class="controls">
+          <div class="control-group">
+            <div class="control-title"><span>1. Wall Material</span></div>
+            <div class="btn-grid">
+              <button class="btn-mode active" data-mat="marble">Marble</button>
+              <button class="btn-mode" data-mat="wood">Wood</button>
+              <button class="btn-mode" data-mat="velvet">Velvet</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-title"><span>2. Room Geometry</span></div>
+            <div class="btn-grid">
+              <button class="btn-mode active" data-shape="box">Box</button>
+              <button class="btn-mode" data-shape="dome">Dome</button>
+              <button class="btn-mode" data-shape="prism">Prism</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-title"><span>3. Acoustic Baffle</span></div>
+            <div class="btn-grid" style="grid-template-columns: 1fr 1fr;">
+              <button class="btn-mode active" id="baffleToggleBtn">Baffle: ON</button>
+              <button class="btn-mode" id="soundToggleBtn">Mute Sound</button>
+            </div>
+            <div class="slider-row" style="margin-top:8px;">
+              <label>Baffle Angle <span id="baffleVal">25°</span></label>
+              <input type="range" id="baffleSlider" min="-60" max="60" value="25">
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-title"><span>4. Particle Mechanics</span></div>
+            <div class="slider-row">
+              <label>Initial Velocity <span id="speedVal">Medium</span></label>
+              <input type="range" id="speedSlider" min="2" max="10" value="5">
+            </div>
+            <div class="slider-row">
+              <label>Wall Thickness <span id="thickVal">12px</span></label>
+              <input type="range" id="thickSlider" min="6" max="24" value="12">
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <button class="btn-action" id="dropBurstBtn">Emit Center Burst</button>
+              <button class="btn-action" id="clearBtn" style="background:var(--paper); border:1px solid var(--line);">Clear Particles</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Slide 4: Spatial Outcomes -->
+    <section class="slide">
+      <div class="eyebrow">Spatial Outcomes</div>
+      <h2>Visual & Acoustic Comparison</h2>
+      <div class="grid3">
+        <article class="card">
+          <h3 style="color:var(--marble);">1. Echo Chamber</h3>
+          <p>High wall elasticity + hard boundaries = resonant acoustic feedback with bright visual trails.</p>
+        </article>
+        <article class="card">
+          <h3 style="color:var(--wood);">2. Warm Diffusion</h3>
+          <p>Diffusive wood surfaces + central tilt baffles = multi-directional sound scattering and rich mid-tones.</p>
+        </article>
+        <article class="card">
+          <h3 style="color:var(--velvet);">3. Quiet Sanctuary</h3>
+          <p>Absorptive lining = rapid decay of kinetic energy, generating muted low-frequency acoustic hums.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Slide 5: Conclusion -->
+    <section class="slide">
+      <div class="eyebrow">Conclusion</div>
+      <h2>Acoustic Design as Spatial Play</h2>
+      <p class="lead">By pairing Web Audio synthesis with vector boundary collision mechanics, interior soundscapes become visible, playable architectural environments.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="counter" id="sectionName">INTRO</div>
+    <div class="nav">
+      <button id="prevBtn">← Back</button>
+      <span id="counter" class="counter">01 / 05</span>
+      <button id="nextBtn">Next →</button>
+    </div>
+    <div class="counter">RESONANCE//PLAY</div>
+    <div class="progress"><span id="progressBar"></span></div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // --- SLIDE NAVIGATION ---
+  const slides = [...document.querySelectorAll('.slide')];
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const counter = document.getElementById('counter');
+  const topCount = document.getElementById('topCount');
+  const progressBar = document.getElementById('progressBar');
+  const sectionName = document.getElementById('sectionName');
+
+  const titles = ['INTRO', 'MATERIAL MECHANICS', 'PLAYGROUND STUDIO', 'SPATIAL OUTCOMES', 'CONCLUSION'];
+  let currentSlide = 0;
+
+  function goTo(i) {
+    currentSlide = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, idx) => s.classList.toggle('active', idx === currentSlide));
+
+    const str = String(currentSlide + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    counter.textContent = str;
+    topCount.textContent = str;
+    sectionName.textContent = titles[currentSlide];
+
+    prevBtn.disabled = (currentSlide === 0);
+    nextBtn.disabled = (currentSlide === slides.length - 1);
+    progressBar.style.width = ((currentSlide + 1) / slides.length * 100) + '%';
+
+    if (currentSlide === 2) resizeCanvas();
+  }
+
+  prevBtn.addEventListener('click', () => goTo(currentSlide - 1));
+  nextBtn.addEventListener('click', () => goTo(currentSlide + 1));
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown'].includes(e.key)) goTo(currentSlide + 1);
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) goTo(currentSlide - 1);
+  });
+
+  // --- WEB AUDIO API SYNTHESIZER ---
+  let audioCtx = null;
+  let audioMuted = false;
+
+  function initAudio() {
+    if (!audioCtx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function playBounceSound(speed, mat) {
+    if (audioMuted) return;
+    initAudio();
+    if (!audioCtx) return;
+
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    if (mat === 'marble') {
+      // Louder, higher pitch, crystal tone
+      const freq = 600 + Math.min(speed * 120, 800);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.5, now + 0.08);
+
+      gain.gain.setValueAtTime(0.35, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    } else if (mat === 'wood') {
+      // Warm marimba / woodblock tone
+      const freq = 220 + Math.min(speed * 50, 300);
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+    } else if (mat === 'velvet') {
+      // Soft, low-frequency muted thud
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(90, now);
+      osc.frequency.exponentialRampToValueAtTime(40, now + 0.06);
+
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+    }
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.16);
+  }
+
+  // --- CANVAS & PHYSICS ENGINE ---
+  const canvas = document.getElementById('playCanvas');
+  const ctx = canvas.getContext('2d');
+  const container = document.getElementById('viewportContainer');
+
+  let currentMat = 'marble';
+  let currentShape = 'box';
+  let baffleEnabled = true;
+  let baffleAngleDeg = 25;
+  let initialSpeed = 5;
+  let wallThickness = 12;
+
+  let particles = [];
+  let ripples = [];
+
+  const matColors = {
+    marble: '#4ce0b6',
+    wood: '#f4b41a',
+    velvet: '#e84a5f'
+  };
+
+  function resizeCanvas() {
+    const rect = container.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+
+  function spawnBurst(cx, cy, count = 28) {
+    initAudio();
+    for (let i = 0; i < count; i++) {
+      const angle = (i * 2 * Math.PI) / count + (Math.random() * 0.15);
+      const spd = initialSpeed * (0.7 + Math.random() * 0.6);
+      particles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * spd,
+        vy: Math.sin(angle) * spd,
+        life: 1.0,
+        decay: currentMat === 'marble' ? 0.002 : (currentMat === 'wood' ? 0.005 : 0.018),
+        color: matColors[currentMat],
+        bounces: 0
+      });
+    }
+    ripples.push({ x: cx, y: cy, r: 4, alpha: 1.0, color: matColors[currentMat] });
+  }
+
+  canvas.addEventListener('click', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    spawnBurst(e.clientX - rect.left, e.clientY - rect.top, 28);
+  });
+
+  // UI Event Controls
+  document.querySelectorAll('.btn-mode[data-mat]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      document.querySelectorAll('.btn-mode[data-mat]').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      currentMat = e.target.dataset.mat;
+    });
+  });
+
+  document.querySelectorAll('.btn-mode[data-shape]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      document.querySelectorAll('.btn-mode[data-shape]').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      currentShape = e.target.dataset.shape;
+    });
+  });
+
+  const baffleToggleBtn = document.getElementById('baffleToggleBtn');
+  baffleToggleBtn.addEventListener('click', () => {
+    baffleEnabled = !baffleEnabled;
+    baffleToggleBtn.textContent = 'Baffle: ' + (baffleEnabled ? 'ON' : 'OFF');
+    baffleToggleBtn.classList.toggle('active', baffleEnabled);
+  });
+
+  const soundToggleBtn = document.getElementById('soundToggleBtn');
+  soundToggleBtn.addEventListener('click', () => {
+    audioMuted = !audioMuted;
+    soundToggleBtn.textContent = audioMuted ? 'Unmute' : 'Mute Sound';
+    soundToggleBtn.classList.toggle('active', audioMuted);
+    document.getElementById('soundStatusTag').textContent = audioMuted ? '🔇 MUTED' : '🔊 AUDIO ACTIVE';
+  });
+
+  document.getElementById('baffleSlider').addEventListener('input', (e) => {
+    baffleAngleDeg = parseInt(e.target.value);
+    document.getElementById('baffleVal').textContent = baffleAngleDeg + '°';
+  });
+
+  document.getElementById('speedSlider').addEventListener('input', (e) => {
+    initialSpeed = parseInt(e.target.value);
+    document.getElementById('speedVal').textContent = initialSpeed > 7 ? 'Fast' : (initialSpeed < 4 ? 'Slow' : 'Medium');
+  });
+
+  document.getElementById('thickSlider').addEventListener('input', (e) => {
+    wallThickness = parseInt(e.target.value);
+    document.getElementById('thickVal').textContent = wallThickness + 'px';
+  });
+
+  document.getElementById('dropBurstBtn').addEventListener('click', () => {
+    const w = canvas.getBoundingClientRect().width;
+    const h = canvas.getBoundingClientRect().height;
+    spawnBurst(w / 2, h / 2, 36);
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', () => {
+    particles = [];
+    ripples = [];
+  });
+
+  // --- MATERIAL PATTERN RENDERERS ---
+  function drawMaterialPattern(ctx, x1, y1, x2, y2, mat, thick) {
+    ctx.save();
+    const dx = x2 - x1, dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    const angle = Math.atan2(dy, dx);
+
+    ctx.translate(x1, y1);
+    ctx.rotate(angle);
+
+    if (mat === 'marble') {
+      ctx.fillStyle = '#1c302b';
+      ctx.fillRect(0, -thick / 2, len, thick);
+      ctx.strokeStyle = '#4ce0b6';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(0, -thick / 2, len, thick);
+
+      // Vein details
+      ctx.strokeStyle = 'rgba(76,224,182,0.4)';
+      ctx.beginPath();
+      for (let i = 20; i < len; i += 40) {
+        ctx.moveTo(i, -thick / 2);
+        ctx.lineTo(i + 15, thick / 2);
+      }
+      ctx.stroke();
+    } else if (mat === 'wood') {
+      ctx.fillStyle = '#3a2b10';
+      ctx.fillRect(0, -thick / 2, len, thick);
+      ctx.strokeStyle = '#f4b41a';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(0, -thick / 2, len, thick);
+
+      // Timber slat ribs
+      ctx.fillStyle = '#f4b41a';
+      for (let i = 10; i < len; i += 16) {
+        ctx.fillRect(i, -thick / 2, 6, thick);
+      }
+    } else if (mat === 'velvet') {
+      ctx.fillStyle = '#3a1218';
+      ctx.fillRect(0, -thick / 2, len, thick);
+      ctx.strokeStyle = '#e84a5f';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(0, -thick / 2, len, thick);
+
+      // Felt tuft dots
+      ctx.fillStyle = '#e84a5f';
+      for (let i = 12; i < len; i += 20) {
+        ctx.beginPath();
+        ctx.arc(i, 0, thick / 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  // --- LINE INTERSECTION MATH ---
+  function getLineIntersect(p0_x, p0_y, p1_x, p1_y, p2_x, p2_y, p3_x, p3_y) {
+    const s1_x = p1_x - p0_x, s1_y = p1_y - p0_y;
+    const s2_x = p3_x - p2_x, s2_y = p3_y - p2_y;
+    const s = (-s1_y * (p0_x - p2_x) + s1_x * (p0_y - p2_y)) / (-s2_x * s1_y + s1_x * s2_y);
+    const t = ( s2_x * (p0_y - p2_y) - s2_y * (p0_x - p2_x)) / (-s2_x * s1_y + s1_x * s2_y);
+
+    if (s >= 0 && s <= 1 && t >= 0 && t <= 1) {
+      return { x: p0_x + (t * s1_x), y: p0_y + (t * s1_y) };
+    }
+    return null;
+  }
+
+  // --- RENDER & PHYSICS LOOP ---
+  function updateAndDraw() {
+    if (currentSlide !== 2 || !ctx) return requestAnimationFrame(updateAndDraw);
+
+    const w = canvas.getBoundingClientRect().width;
+    const h = canvas.getBoundingClientRect().height;
+
+    // Fade trail
+    ctx.fillStyle = 'rgba(11, 12, 13, 0.28)';
+    ctx.fillRect(0, 0, w, h);
+
+    const pad = 40;
+    let wallSegments = [];
+
+    // Construct Room Geometry Segments
+    if (currentShape === 'box') {
+      wallSegments = [
+        { x1: pad, y1: pad, x2: w - pad, y2: pad, nx: 0, ny: 1 },
+        { x1: w - pad, y1: pad, x2: w - pad, y2: h - pad, nx: -1, ny: 0 },
+        { x1: w - pad, y1: h - pad, x2: pad, y2: h - pad, nx: 0, ny: -1 },
+        { x1: pad, y1: h - pad, x2: pad, y2: pad, nx: 1, ny: 0 }
+      ];
+    } else if (currentShape === 'prism') {
+      const topX = w / 2, topY = pad;
+      const rightX = w - pad, rightY = h - pad;
+      const leftX = pad, leftY = h - pad;
+
+      // Normal vectors for triangle faces
+      const lenR = Math.hypot(rightX - topX, rightY - topY);
+      const nxR = -(rightY - topY) / lenR, nyR = (rightX - topX) / lenR;
+
+      const lenL = Math.hypot(leftX - rightX, leftY - rightY);
+      const nxB = -(leftY - rightY) / lenL, nyB = (leftX - rightX) / lenL;
+
+      const lenT = Math.hypot(topX - leftX, topY - leftY);
+      const nxL = -(topY - leftY) / lenT, nyL = (topX - leftX) / lenT;
+
+      wallSegments = [
+        { x1: topX, y1: topY, x2: rightX, y2: rightY, nx: nxR, ny: nyR },
+        { x1: rightX, y1: rightY, x2: leftX, y2: leftY, nx: nxB, ny: nyB },
+        { x1: leftX, y1: leftY, x2: topX, y2: topY, nx: nxL, ny: nyL }
+      ];
+    }
+
+    // Central Baffle Obstacle Segment
+    let baffleSeg = null;
+    if (baffleEnabled) {
+      const cx = w / 2, cy = h / 2;
+      const bAngle = baffleAngleDeg * (Math.PI / 180);
+      const bLen = 80;
+      const bx1 = cx - Math.cos(bAngle) * bLen;
+      const by1 = cy - Math.sin(bAngle) * bLen;
+      const bx2 = cx + Math.cos(bAngle) * bLen;
+      const by2 = cy + Math.sin(bAngle) * bLen;
+      const bnx = -Math.sin(bAngle), bny = Math.cos(bAngle);
+
+      baffleSeg = { x1: bx1, y1: by1, x2: bx2, y2: by2, nx: bnx, ny: bny };
+    }
+
+    // Render Room Walls with Texture Panels
+    if (currentShape === 'dome') {
+      const cx = w / 2, cy = h / 2, rad = Math.min(w, h) / 2 - pad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      ctx.strokeStyle = matColors[currentMat];
+      ctx.lineWidth = wallThickness;
+      ctx.stroke();
+    } else {
+      wallSegments.forEach(seg => {
+        drawMaterialPattern(ctx, seg.x1, seg.y1, seg.x2, seg.y2, currentMat, wallThickness);
+      });
+    }
+
+    // Render Baffle
+    if (baffleSeg) {
+      drawMaterialPattern(ctx, baffleSeg.x1, baffleSeg.y1, baffleSeg.x2, baffleSeg.y2, 'wood', wallThickness + 2);
+    }
+
+    // Render Ripples
+    ripples.forEach((r) => {
+      r.r += 2.5;
+      r.alpha -= 0.025;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+      ctx.strokeStyle = r.color;
+      ctx.globalAlpha = Math.max(0, r.alpha);
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.globalAlpha = 1.0;
+    });
+    ripples = ripples.filter(r => r.alpha > 0);
+
+    // Particle Physics & Collision Detection
+    particles.forEach((p) => {
+      const nextX = p.x + p.vx;
+      const nextY = p.y + p.vy;
+
+      // Check Collision against Baffle
+      if (baffleSeg) {
+        const hit = getLineIntersect(p.x, p.y, nextX, nextY, baffleSeg.x1, baffleSeg.y1, baffleSeg.x2, baffleSeg.y2);
+        if (hit) {
+          reflectParticle(p, baffleSeg.nx, baffleSeg.ny, 'wood');
+          p.x = hit.x; p.y = hit.y;
+        }
+      }
+
+      // Check Collision against Shape Boundaries
+      if (currentShape === 'dome') {
+        const cx = w / 2, cy = h / 2, rad = Math.min(w, h) / 2 - pad;
+        const dist = Math.hypot(nextX - cx, nextY - cy);
+        if (dist > rad) {
+          const nx = (nextX - cx) / dist;
+          const ny = (nextY - cy) / dist;
+          reflectParticle(p, -nx, -ny, currentMat);
+          p.x = cx + nx * rad;
+          p.y = cy + ny * rad;
+        }
+      } else {
+        wallSegments.forEach(seg => {
+          const hit = getLineIntersect(p.x, p.y, nextX, nextY, seg.x1, seg.y1, seg.x2, seg.y2);
+          if (hit) {
+            reflectParticle(p, seg.nx, seg.ny, currentMat);
+            p.x = hit.x; p.y = hit.y;
+          }
+        });
+      }
+
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= p.decay;
+
+      // Render Particle
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, currentMat === 'wood' ? 2 : 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fill();
+      ctx.globalAlpha = 1.0;
+    });
+
+    particles = particles.filter(p => p.life > 0);
+
+    requestAnimationFrame(updateAndDraw);
+  }
+
+  function reflectParticle(p, nx, ny, mat) {
+    const dot = p.vx * nx + p.vy * ny;
+    p.vx = p.vx - 2 * dot * nx;
+    p.vy = p.vy - 2 * dot * ny;
+
+    p.bounces++;
+    const speed = Math.hypot(p.vx, p.vy);
+    playBounceSound(speed, mat);
+
+    if (mat === 'velvet') {
+      p.life -= 0.35;
+      p.vx *= 0.6;
+      p.vy *= 0.6;
+    } else if (mat === 'wood' && p.bounces < 3) {
+      p.vx += (Math.random() - 0.5) * 2;
+      p.vy += (Math.random() - 0.5) * 2;
+    }
+  }
+
+  goTo(0);
+  requestAnimationFrame(updateAndDraw);
+})();
+</script>
+
+</body>
+</html>
